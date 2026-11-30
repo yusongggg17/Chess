@@ -16,6 +16,8 @@ public class Board extends JPanel{
     public boolean isCurrentPlayerWhite;
 
     private PlayablePiece previouslySelected;
+
+    private JLabel  announcementLabel;
     public Board(){
         //draw the board GUI
         this.setLayout(new GridBagLayout());
@@ -37,12 +39,13 @@ public class Board extends JPanel{
                             //check if previously selected a piece
                             if(previouslySelected!=null){
                                 //check if this empty slot is a movable option for the previously selected piece
-                                if(isSquareMovable(square)){
+                                if(isSquareMovable(row,col)){
                                     //if movable move the piece, remove previous location storage
                                     pieces[row][col]=previouslySelected;
                                     pieces[previouslySelected.getRow()][previouslySelected.getColumn()]=null;
                                     previouslySelected.setPosition(row,col);
                                     isCurrentPlayerWhite=!isCurrentPlayerWhite;
+                                    announcementLabel.setText(isCurrentPlayerWhite? "Player 1(white) go!" : "Player 2(black) go!");
                                 }
                             }
                             previouslySelected=null;
@@ -62,11 +65,12 @@ public class Board extends JPanel{
                             //if don't belong, check for preivously selected piece, if previously selected a piece, check if it's movable to this location, if so remove the the piece at the location (dead)
                             //if not, set previously selected to null
                             if(previouslySelected!=null){
-                                if(isSquareMovable(square)){
+                                if(isSquareMovable(row,col)){
                                     pieces[row][col]=previouslySelected;
                                     pieces[previouslySelected.getRow()][previouslySelected.getColumn()]=null;
                                     previouslySelected.setPosition(row,col);
                                     isCurrentPlayerWhite=!isCurrentPlayerWhite;
+                                    announcementLabel.setText(isCurrentPlayerWhite? "Player 1(white) go!" : "Player 2(black) go!");
                                 } 
                                 previouslySelected=null;
                             }else{
@@ -87,9 +91,9 @@ public class Board extends JPanel{
         resetBoard();
     }
 
-    //check if the destination clicked is an movable option
-    public boolean isSquareMovable(JPanel destinationPanel){
-        return true;
+    //call each pieces' isMovable function to check if clicked square is an movable option
+    public boolean isSquareMovable(int row, int column){
+        return previouslySelected.isMovable(row, column,pieces);
     }
     //reset the whole board to new
     public void resetBoard(){
@@ -131,6 +135,9 @@ public class Board extends JPanel{
             }
         }
         isCurrentPlayerWhite=true;    //reset it to white player (first)
+        if (announcementLabel != null) {
+            announcementLabel.setText("Game started! Player 1(white) please go!");
+        }
         drawBoard();
     }
     public void drawBoard(){
@@ -157,6 +164,10 @@ public class Board extends JPanel{
     //check whether or not game has started
     public boolean hasGameStarted(){
         return true;
+    }
+
+    public void setAnnouncementLabel(JLabel label){
+        announcementLabel=label;
     }
 
     

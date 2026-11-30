@@ -2,8 +2,8 @@
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 public class GameMainPage extends JPanel{
     JPanel northPane=new JPanel();
@@ -13,9 +13,11 @@ public class GameMainPage extends JPanel{
     Board board= new Board();
 
     public GameMainPage(){
-        this.setLayout(new BorderLayout());
+        BorderLayout layout=new BorderLayout();
+        this.setLayout(layout);
 
         //center Panel
+        board.setAnnouncementLabel(announcementLabel);
         this.add(board,BorderLayout.CENTER);
         
         //North Panel
@@ -23,7 +25,7 @@ public class GameMainPage extends JPanel{
         startButton.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e){
-                announcementLabel.setText("Game started!");
+                announcementLabel.setText("Game started! Player 1(white) please go!");
                 board.resetBoard();
             }
         });

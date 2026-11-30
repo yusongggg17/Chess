@@ -4,7 +4,7 @@ import java.awt.*;
 import java.net.URL;
 import java.util.List;
 
-public abstract class PlayablePiece extends Exception {
+public abstract class PlayablePiece{
     boolean isWhite;
     boolean hasMoved;
     boolean isDead;
@@ -18,7 +18,10 @@ public abstract class PlayablePiece extends Exception {
     }
 
     //check available movable options for each type of pieces
-    public abstract List<int[]> movableOption();
+    public abstract List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces);
+
+    public abstract boolean isMovable(int r, int c,PlayablePiece[][]pieces);
+
     public boolean isAvailable(){
         return !isDead;
     }
@@ -50,10 +53,6 @@ public abstract class PlayablePiece extends Exception {
         //remove the icon   
     }
 
-    
-
-    //check if the selected move is an option, if so make the move
-    public abstract boolean makeMove(int[] destination);
     protected abstract String getIconString();
     public ImageIcon getIcon(){
         if(icon!=null){ //already loaded

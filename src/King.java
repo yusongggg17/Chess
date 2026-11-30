@@ -7,13 +7,12 @@ public class King extends PlayablePiece{
     public King(boolean isWhite, int r, int c){
         super(isWhite,r,c);
     }
-    public List<int[]> movableOption(){
+    public List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces){
         return new ArrayList<>();
     }
 
-    //check if the selected move is an option, if so make the move
-    public boolean makeMove(int[] destination){
-        return false;
+    public boolean isMovable(int r, int c,PlayablePiece[][]pieces){
+        return true;
     }
 
     public String getIconString(){
