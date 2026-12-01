@@ -7,85 +7,34 @@ public class Bishop extends PlayablePiece{
         super(isWhite,r,c);
     }
     public List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces){
-        int current_r=this.getRow();
-        int current_c=this.getColumn();
-        
         List<int[]> options=new ArrayList<>();
 
         //check if the destination square is diagonally alligned from the current square
-        //check northwest
-        int temp_r=current_r-1;
-        int temp_c=current_c-1;
-        while(temp_r>=0 &&temp_c>=0){   //if out of boundary, stop
-            if (pieces[temp_r][temp_c]!=null){  //if hit another piece, stop adding to the list
-                //if the hit piece is an enemy piece, add it to the movable option
-                if(pieces[temp_r][temp_c].isWhite && pieces[current_r][current_c].isWhite || !pieces[temp_r][temp_c].isWhite && !pieces[current_r][current_c].isWhite)
-                    options.add(new int[]{temp_r, temp_c});
-                break;  //else, stop
-            }
-            options.add(new int[]{temp_r, temp_c});
-            temp_r--;
-            temp_c--;
-        }
-
-        //check northeast
-        temp_r=current_r-1;
-        temp_c=current_c+1;
-        while(temp_r>=0 &&temp_c<8){   //if out of boundary, stop
-            if (pieces[temp_r][temp_c]!=null){  //if hit another piece, stop adding to the list
-                //if the hit piece is an enemy piece, add it to the movable option
-                if(pieces[temp_r][temp_c].isWhite && pieces[current_r][current_c].isWhite || !pieces[temp_r][temp_c].isWhite && !pieces[current_r][current_c].isWhite)
-                    options.add(new int[]{temp_r, temp_c});
-                break;  //else, stop
-            }
-            options.add(new int[]{temp_r, temp_c});
-            temp_r--;
-            temp_c++;
-        }
-        temp_r=current_r;
-        temp_c=current_c;
-
-        //check southwest
-        temp_r=current_r+1;
-        temp_c=current_c-1;
-        while(temp_r<8 &&temp_c>=0){   //if out of boundary, stop
-            if (pieces[temp_r][temp_c]!=null){  //if hit another piece, stop adding to the list
-                //if the hit piece is an enemy piece, add it to the movable option
-                if(pieces[temp_r][temp_c].isWhite && pieces[current_r][current_c].isWhite || !pieces[temp_r][temp_c].isWhite && !pieces[current_r][current_c].isWhite)
-                    options.add(new int[]{temp_r, temp_c});
-                break;  //else, stop
-            }
-            options.add(new int[]{temp_r, temp_c});
-            temp_r++;
-            temp_c--;
-        }
-
-        //check southeast
-        temp_r=current_r+1;
-        temp_c=current_c+1;
-        while(temp_r<8 &&temp_c<8){   //if out of boundary, stop
-            if (pieces[temp_r][temp_c]!=null){  //if hit another piece, stop adding to the list
-                //if the hit piece is an enemy piece, add it to the movable option
-                if(pieces[temp_r][temp_c].isWhite && pieces[current_r][current_c].isWhite || !pieces[temp_r][temp_c].isWhite && !pieces[current_r][current_c].isWhite)
-                    options.add(new int[]{temp_r, temp_c});
-                break;  //else, stop
-            }
-            options.add(new int[]{temp_r, temp_c});
-            temp_r++;
-            temp_c++;
-        }
+        //northwest
+        checkIsSquareMovable(-1, -1, pieces, options);
+        //northeast
+        checkIsSquareMovable(-1,  1, pieces, options);
+        //southwest
+        checkIsSquareMovable( 1, -1, pieces, options);
+        //southeast
+        checkIsSquareMovable( 1,  1, pieces, options);
         return options;
     }
 
-    public boolean isMovable(int dest_r, int dest_c,PlayablePiece[][]pieces){
-        for (int[] option: movableOption(dest_r, dest_c, pieces)){
-            if(option[0]==dest_r && option[1]==dest_c){
-                return true;
+    private void checkIsSquareMovable(int dir_r, int dir_c, PlayablePiece[][]pieces, List<int[]>options){
+        int r = getRow() + dir_r;
+        int c = getColumn() + dir_c;
+        while(r >= 0 && r < 8 && c >= 0 && c < 8){  //stop if out of border
+            if(pieces[r][c] != null){   //hit a piece, if enemy, add as option
+                if(pieces[r][c].isWhite() != this.isWhite())
+                    options.add(new int[]{r, c});     
+                break;  //if not enemy, stop
             }
-        } 
-        return false;
+            options.add(new int[]{r, c});
+            r += dir_r;
+            c += dir_c;
+        }
     }
-
     public String getIconString(){
         if(this.isWhite()==true){
             return "w_bishop.png";

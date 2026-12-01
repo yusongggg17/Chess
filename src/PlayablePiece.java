@@ -20,7 +20,14 @@ public abstract class PlayablePiece{
     //check available movable options for each type of pieces
     public abstract List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces);
 
-    public abstract boolean isMovable(int r, int c,PlayablePiece[][]pieces);
+    public boolean isMovable(int dest_r, int dest_c,PlayablePiece[][]pieces){
+        for (int[] option: movableOption(dest_r, dest_c, pieces)){
+            if(option[0]==dest_r && option[1]==dest_c){
+                return true;
+            }
+        } 
+        return false;
+    }
 
     public boolean isAvailable(){
         return !isDead;
@@ -33,6 +40,7 @@ public abstract class PlayablePiece{
     public void setPosition(int r,int c){
         row=r;
         column=c;
+        hasMoved=true;
     }
     
     public int getColumn(){
