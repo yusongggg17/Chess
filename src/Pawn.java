@@ -1,5 +1,3 @@
-//package Chess.src;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,12 +34,12 @@ public class Pawn extends PlayablePiece{
             }
         }
         //if theres enemy pieces diagonally top of the pawn, it can move there
-        int forward = isWhite() ? current_r-1 : current_r+1;                    // CHANGED: black moves down
-        if(forward>=0 && forward<8){                                            // CHANGED: stay on the board
+        int forward = isWhite() ? current_r-1 : current_r+1;
+        if(forward>=0 && forward<8){
             if(current_c-1>=0 && pieces[forward][current_c-1]!=null && pieces[forward][current_c-1].isWhite() != this.isWhite()){
                 options.add(new int[]{forward,current_c-1});
             }
-            if(current_c+1<8 && pieces[forward][current_c+1]!=null && pieces[forward][current_c+1].isWhite() != this.isWhite()){   // CHANGED: "if", not "else if"
+            if(current_c+1<8 && pieces[forward][current_c+1]!=null && pieces[forward][current_c+1].isWhite() != this.isWhite()){
                 options.add(new int[]{forward,current_c+1});
             }
         }

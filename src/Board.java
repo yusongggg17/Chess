@@ -1,8 +1,4 @@
-//package Chess.src;
 import javax.swing.*;
-
-//import org.w3c.dom.events.MouseEvent;
-
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -16,6 +12,9 @@ public class Board extends JPanel{
     public boolean isCurrentPlayerWhite;
 
     private PlayablePiece previouslySelected;
+    private boolean isGamePaused;
+
+    private boolean isStandardMode=true;
 
     private JLabel  announcementLabel;
     public Board(){
@@ -34,6 +33,9 @@ public class Board extends JPanel{
                 square.addMouseListener(new MouseAdapter() {
                     @Override 
                     public void mousePressed(MouseEvent c){
+                        if(isGamePaused){
+                            return;
+                        }
                         //-----if click on empty slot -----
                         if(pieces[row][col]==null){
                             //check if previously selected a piece
@@ -95,6 +97,17 @@ public class Board extends JPanel{
     public boolean isSquareMovable(int row, int column){
         return previouslySelected.isMovable(row, column,pieces);
     }
+
+    public void setPauseBoard(boolean freeze){
+        isGamePaused=freeze;
+    }
+
+    //called by gamemainpage when player clicks a mode button
+    public void setIsStandardMode(boolean isStandard){
+        isStandardMode=isStandard;
+        drawBoard();
+    }
+
     //reset the whole board to new
     public void resetBoard(){
         //clean out board first
@@ -146,7 +159,7 @@ public class Board extends JPanel{
                 JPanel s= squares[i][j];
                 s.removeAll();
                 if(pieces[i][j]!=null){
-                    s.add(new JLabel(pieces[i][j].getIcon()));
+                    s.add(new JLabel(isStandardMode? pieces[i][j].getIcon(true) : pieces[i][j].getIcon(false)));
                 }
 
                 //highlight border onclick

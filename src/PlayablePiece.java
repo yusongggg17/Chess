@@ -1,4 +1,3 @@
-//package Chess.src;
 import javax.swing.*;
 import java.awt.*;
 import java.net.URL;
@@ -62,7 +61,10 @@ public abstract class PlayablePiece{
     }
 
     protected abstract String getIconString();
-    public ImageIcon getIcon(){
+    public ImageIcon getIcon(boolean isStandard){
+        if(!isStandard){    //if mystery, just put empty for all icons
+            return new ImageIcon (new ImageIcon (PlayablePiece.class.getResource("/images/empty.png")).getImage().getScaledInstance(48,48,Image.SCALE_REPLICATE));
+        }
         if(icon!=null){ //already loaded
             return icon;
         }
@@ -72,8 +74,14 @@ public abstract class PlayablePiece{
         if (url == null) {
             System.out.println("failed to get icon: " + getIconString());
             url = PlayablePiece.class.getResource("/images/empty.png");
+        } 
+        ImageIcon raw = new ImageIcon(url);
+        Image scaled;
+        if(raw.getIconHeight()>raw.getIconWidth()){
+            scaled=new ImageIcon(url).getImage().getScaledInstance(-1,48,Image.SCALE_REPLICATE);    //keep height
+        }else{
+            scaled=new ImageIcon(url).getImage().getScaledInstance(48,-1,Image.SCALE_REPLICATE);    //keep width
         }
-        Image scaled=new ImageIcon(url).getImage().getScaledInstance(48,48,Image.SCALE_REPLICATE);
         icon = new ImageIcon(scaled);
         return icon;
     }

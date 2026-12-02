@@ -1,5 +1,3 @@
-//package Chess.src;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,25 +16,18 @@ public class King extends PlayablePiece{
         // king moves two square towards rook, and rook jumps over king and land on square besides king
         //check northwest
         checkIsSquareMovable(current_r-1,current_c-1,pieces,options);
-
         //check northeast
         checkIsSquareMovable(current_r-1,current_c+1,pieces,options);
-
         //check southwest
         checkIsSquareMovable(current_r+1,current_c-1,pieces,options);
-
         //check southeast
         checkIsSquareMovable(current_r+1,current_c+1,pieces,options);
-
         //check north
         checkIsSquareMovable(current_r-1,current_c,pieces,options);
-
         //check east
         checkIsSquareMovable(current_r,current_c+1,pieces,options);
-
         //check south
         checkIsSquareMovable(current_r+1,current_c,pieces,options);
-
         //check west
         checkIsSquareMovable(current_r,current_c-1,pieces,options);
         

@@ -1,5 +1,3 @@
-//package Chess.src;
-
 import java.util.*;
 
 public class Bishop extends PlayablePiece{
