@@ -6,7 +6,6 @@ import java.util.List;
 public abstract class PlayablePiece{
     boolean isWhite;
     boolean hasMoved;
-    boolean isDead;
     private ImageIcon icon;
     private int row;
     private int column;
@@ -17,19 +16,15 @@ public abstract class PlayablePiece{
     }
 
     //check available movable options for each type of pieces
-    public abstract List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces);
+    public abstract List<int[]> movableOption(PlayablePiece[][]pieces);
 
     public boolean isMovable(int dest_r, int dest_c,PlayablePiece[][]pieces){
-        for (int[] option: movableOption(dest_r, dest_c, pieces)){
+        for (int[] option: movableOption(pieces)){
             if(option[0]==dest_r && option[1]==dest_c){
                 return true;
             }
         } 
         return false;
-    }
-
-    public boolean isAvailable(){
-        return !isDead;
     }
 
     public int getRow(){
@@ -52,12 +47,6 @@ public abstract class PlayablePiece{
 
     public boolean isWhite(){
         return isWhite;
-    }
-
-    //when a piece is taken by others, we need to remove it from board
-    public void removeFromBoard(){
-        isDead=true;
-        //remove the icon   
     }
 
     protected abstract String getIconString();

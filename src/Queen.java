@@ -5,7 +5,7 @@ public class Queen extends PlayablePiece{
     public Queen(boolean isWhite, int r, int c){
         super(isWhite,r,c);
     }
-    public List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces){
+    public List<int[]> movableOption(PlayablePiece[][]pieces){
         List<int[]> options=new ArrayList<>();
 
         //queen can move in 8 directions freely, but can't jump pieces

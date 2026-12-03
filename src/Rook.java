@@ -5,7 +5,7 @@ public class Rook extends PlayablePiece{
     public Rook(boolean isWhite, int r, int c){
         super(isWhite,r,c);
     }
-    public List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces){
+    public List<int[]> movableOption(PlayablePiece[][]pieces){
         List<int[]> options=new ArrayList<>();
         //rook can move horizonally / vertically 
         //Castling: when all squares between rook and king is clear, and both king and rook have not moved at all

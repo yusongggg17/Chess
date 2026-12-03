@@ -5,7 +5,7 @@ public class Knight extends PlayablePiece{
     public Knight(boolean isWhite, int r, int c){
         super(isWhite,r,c);
     }
-    public List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces){
+    public List<int[]> movableOption(PlayablePiece[][]pieces){
         int current_r=this.getRow();
         int current_c=this.getColumn();
         List<int[]> options=new ArrayList<>();

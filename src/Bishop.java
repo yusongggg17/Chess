@@ -4,7 +4,7 @@ public class Bishop extends PlayablePiece{
     public Bishop(boolean isWhite, int r, int c){
         super(isWhite,r,c);
     }
-    public List<int[]> movableOption(int dest_r, int dest_c,PlayablePiece[][]pieces){
+    public List<int[]> movableOption(PlayablePiece[][]pieces){
         List<int[]> options=new ArrayList<>();
 
         //check if the destination square is diagonally alligned from the current square

@@ -1,15 +1,21 @@
 import java.awt.event.*;
 import javax.swing.*;
-import javax.swing.border.Border;
-
 import java.awt.*;
+import java.net.URL;
+import javax.sound.sampled.*;
 public class GameMainPage extends JPanel{
+    private Clip bgmusic;
     JPanel northPane=new JPanel();
+    JPanel north1= new JPanel();
+    JPanel north2= new JPanel();
     JPanel westPane=new JPanel();
     JPanel eastPane=new JPanel();
-    JLabel announcementLabel=new JLabel("Lets Play Chess!");
+    JLabel announcementLabel=new JLabel("Let's Play Chess!");
     JButton startButton=new JButton("Start new Game");
     JButton pauseButton=new JButton("Pause Game");
+    JButton drawButton=new JButton("Draw!");
+    JToggleButton muteMusicButton=new JToggleButton("Mute Background Music");
+    JToggleButton showPiecesRules=new JToggleButton("Show Movable Options");
     boolean isPaused=false;
     boolean isInGame=false;
     Board board= new Board();
@@ -20,7 +26,7 @@ public class GameMainPage extends JPanel{
     JLabel player2Timer=new JLabel();
     Timer timer= new Timer(1000,new ActionListener() {
         public void actionPerformed(ActionEvent e){
-            if(!isPaused && isInGame){
+            if(!isPaused && isInGame && !board.isGameOver){
                 if(board.isCurrentPlayerWhite){
                     player1Time++;
                     player1Timer.setText(String.format("%d:%02d", player1Time / 60, player1Time % 60));
@@ -42,7 +48,11 @@ public class GameMainPage extends JPanel{
         board.setPauseBoard(true);
         
         //North Panel : announcment and buttons
-        northPane.add(announcementLabel);
+        north1.setLayout(new FlowLayout());
+        north2.setLayout(new FlowLayout());
+
+
+        north1.add(announcementLabel);
         startButton.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e){
@@ -61,16 +71,55 @@ public class GameMainPage extends JPanel{
             @Override 
             public void actionPerformed(ActionEvent e){
                 //make it so that nobody can move (maybe freeze board?)
-                if(isInGame){
+                if(isInGame&&!board.isGameOver){
                     announcementLabel.setText(!isPaused? "Game Paused! Click again pause button to unpause!": "Game resumed");
                     isPaused = !isPaused;
                     board.setPauseBoard(isPaused? true : false);
                 }
             }
         });
+        showPiecesRules.setSelected(true);
+        showPiecesRules.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent e){
+                board.setShowPossibleMoves(showPiecesRules.isSelected());
+            }
+        });
 
-        northPane.add(startButton);
-        northPane.add(pauseButton);
+        drawButton.addActionListener(new ActionListener() {
+            @Override 
+            public void actionPerformed(ActionEvent e){
+                player1Time=0;
+                player1Timer.setText("0:00");
+                player2Time=0;
+                player2Timer.setText("0:00");
+                isPaused=true;
+                isInGame=false;
+                board.setPauseBoard(true);
+                board.resetBoard();
+                announcementLabel.setText("Lets Draw! New Round?");
+            }
+        });
+
+        muteMusicButton.setSelected(false);
+        muteMusicButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e){
+                if(muteMusicButton.isSelected())
+                     stopBackgroundMusic();
+                else
+                    startBackgroundMusic();
+            }
+        });
+        north1.add(startButton);
+        north1.add(pauseButton);
+        north2.add(showPiecesRules);
+        north2.add(drawButton);
+        north2.add(muteMusicButton);
+        northPane.setLayout(new BoxLayout(northPane,BoxLayout.PAGE_AXIS));
+        northPane.add(north1);
+        northPane.add(north2);
+        north1.setBackground(new Color(170, 255, 195));
+        north2.setBackground(new Color(170, 255, 195));
         northPane.setBackground(new Color(170, 255, 195));
         this.add(northPane,BorderLayout.NORTH);
         this.setBackground(new Color(170, 255, 195));
@@ -140,13 +189,35 @@ public class GameMainPage extends JPanel{
         eastPane.add(modeBox);
         
         this.add(eastPane,BorderLayout.EAST);
+        startBackgroundMusic();
 
+    }
+
+    private void startBackgroundMusic(){
+        try{
+            URL url =GameMainPage.class.getResource("/sounds/bg_music.wav");
+            AudioInputStream audio=AudioSystem.getAudioInputStream(url);
+            bgmusic=AudioSystem.getClip();
+            bgmusic.open(audio);
+            bgmusic.loop(Clip.LOOP_CONTINUOUSLY);
+        }catch(Exception e){
+            System.out.print("Bg music failed: "+e.getMessage());
+        }
+    }
+
+    private void stopBackgroundMusic(){
+        if(bgmusic!=null){
+            if (bgmusic.isOpen()){
+                bgmusic.close();
+            }
+        }
     }
     public static void main(String[] args){
         //setup jframe
         JFrame frame=new JFrame("Chess Game");
         frame.setContentPane(new GameMainPage());
         frame.setSize(1200,650);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);
     }
 
