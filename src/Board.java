@@ -5,15 +5,23 @@ import javax.sound.sampled.*;
 import java.net.URL;
 
 public class Board extends JPanel{
+    //Colors:
+    private static final Color WHITE_SQUARE=Color.WHITE;
+    private static final Color BROWN_SQUARE=new Color(92,64,51);
+    private static final Color LIGHT_GREY=new Color (180,178,175);
+    private static final Color DARK_GREY=new Color (72,60,50);
+    private static final Color BACKGROUND=new Color (170,255,195);
+
+
     private Clip moveSound;
     private PlayablePiece[][] pieces=new PlayablePiece[8][8];    //where each piece is curretly at
     private JPanel[][] squares=new JPanel[8][8];    //the 8*8 board
 
-    public boolean isCurrentPlayerWhite;
+    private boolean CurrentPlayerWhite;
 
     private PlayablePiece previouslySelected;
     private boolean isGamePaused;
-    public boolean isGameOver;
+    private boolean isGameOver;
 
     private boolean isStandardMode=true;
     private boolean showPossibleMoves=true;
@@ -29,97 +37,13 @@ public class Board extends JPanel{
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 JPanel square = new JPanel();
-                square.setBackground((i + j) % 2 == 0 ? Color.WHITE : new Color(92, 64, 51));
-                
                 final int row = i;
                 final int col = j;
                 //add listener for each small square, when mouse pressed, check if its currently the correct player
                 square.addMouseListener(new MouseAdapter() {
                     @Override 
                     public void mousePressed(MouseEvent c){
-                        if(isGamePaused){
-                            return;
-                        }
-                        //-----if click on empty slot -----
-                        if(pieces[row][col]==null){
-                            //check if previously selected a piece
-                            if(previouslySelected!=null){
-                                //check if this empty slot is a movable option for the previously selected piece
-                                if(isSquareMovable(row,col)){
-                                    int oldRow=previouslySelected.getRow();
-                                    int oldColumn=previouslySelected.getColumn();
-                                    //if movable move the piece, remove previous location storage
-                                    pieces[row][col]=previouslySelected;    //move to selected square
-                                    pieces[oldRow][oldColumn]=null;
-                                    previouslySelected.setPosition(row,col);
-                                    isCurrentPlayerWhite=!isCurrentPlayerWhite;
-                                    if(pieces[row][col] instanceof Pawn){
-                                        if(Pawn.isPawnAtEnd(pieces[row][col])){//promotion
-                                            pieces[row][col]=new Queen(pieces[row][col].isWhite(), row,col);
-                                        }else if(col!=oldColumn){  //en passant, moved diagonally
-                                            pieces[oldRow][col]=null;   //remove the enemy pawn at the spot
-                                        }
-                                    }
-
-                                    //set lastDoubleStep to true if the row changed by 2( moved 2 forward), and null if not
-                                    Pawn.lastDoubleStep=(previouslySelected instanceof Pawn && Math.abs(row-oldRow)==2 ? (Pawn) previouslySelected : null);
-                                    
-                                    //castling
-                                    if(previouslySelected instanceof King && Math.abs(col-oldColumn)==2){
-                                        int rookOldCol=(col==6) ? 7:0;
-                                        int rookNewCol=(col==6) ? 5:3;
-                                        //replace rook position
-                                        pieces[row][rookNewCol]=pieces[row][rookOldCol];
-                                        pieces[row][rookOldCol]=null;
-                                        pieces[row][rookNewCol].setPosition(row,rookNewCol);
-                                    }
-
-                                    //50 count rule
-                                    if(!(previouslySelected instanceof Pawn)){
-                                        moveCount50++;
-                                    }else
-                                        moveCount50=0;
-                                    playMoveSound();
-                                    updateGameStatus();
-                                }
-                            }
-                            previouslySelected=null;
-                            drawBoard();
-                            return;
-                        }
-
-                        //-----if click on a piece------
-
-                        //check whether or not the current pressed piece belongs to the current player
-                        //if so, set previously selected piecce to be the current selected piece
-                        if (isCurrentPlayerWhite && pieces[row][col].isWhite()|| !isCurrentPlayerWhite && !pieces[row][col].isWhite()){
-                            previouslySelected=pieces[row][col];
-                        }else{
-                            //if don't belong, check for preivously selected piece, if previously selected a piece, check if it's movable to this location, if so remove the the piece at the location (dead)
-                            //if not, set previously selected to null
-                            if(previouslySelected!=null){
-                                if(isSquareMovable(row,col)){
-                                    pieces[row][col]=previouslySelected;
-                                    pieces[previouslySelected.getRow()][previouslySelected.getColumn()]=null;
-                                    previouslySelected.setPosition(row,col);
-                                    isCurrentPlayerWhite=!isCurrentPlayerWhite;
-                                    if(pieces[row][col] instanceof Pawn){   //promotion
-                                        if(Pawn.isPawnAtEnd(pieces[row][col])){
-                                            pieces[row][col]=new Queen(pieces[row][col].isWhite(), row,col);
-                                        }
-                                    }
-
-                                    moveCount50=0;
-                                    Pawn.lastDoubleStep=null;
-                                    playMoveSound();
-                                    updateGameStatus();
-                                } 
-                                previouslySelected=null;
-                            }else{
-                                previouslySelected=null;
-                            }
-                        }
-                        drawBoard();
+                        handleClicking(row, col);
                     }
                 });
                 squares[i][j]=square;
@@ -127,7 +51,7 @@ public class Board extends JPanel{
             }
         }
         this.add(board);
-        this.setBackground(new Color(170, 255, 195));
+        this.setBackground(BACKGROUND);
     
         //reset all pieces to correct location
         resetBoard();
@@ -150,6 +74,76 @@ public class Board extends JPanel{
         return true;
     }
 
+    private void handleClicking(int r,int c){
+        if(isGamePaused){
+            return;
+        }
+        PlayablePiece currentlyClick =pieces[r][c];
+        //clicking own piece
+        if(currentlyClick!=null && currentlyClick.isWhite()==CurrentPlayerWhite){
+            previouslySelected=currentlyClick;
+        }else{
+            //ifclicking somewhere else and previously selected
+            if(previouslySelected!=null && isSquareMovable(r, c)){
+                movePiece(r,c);
+            }
+            previouslySelected=null;
+        }
+        drawBoard();
+    }
+
+    private void movePiece(int r,int c){
+        int oldRow=previouslySelected.getRow();
+        int oldColumn=previouslySelected.getColumn();
+        boolean isCapture=pieces[r][c]!=null;   //if the slot currently clicking on has an enemy piece or not
+
+        //move the piece
+        pieces[r][c]=previouslySelected;
+        pieces[oldRow][oldColumn]=null;
+        previouslySelected.setPosition(r,c);
+        CurrentPlayerWhite=!CurrentPlayerWhite;
+
+        if(previouslySelected instanceof Pawn){
+            //promotion
+            if(Pawn.isPawnAtEnd(previouslySelected)){
+                pieces[r][c]= new Queen (previouslySelected.isWhite(),r,c);
+            }else if (c!=oldColumn && !isCapture){  //en passant
+                pieces[oldRow][c]=null;
+            }
+        }
+
+        //castling
+        if(previouslySelected instanceof King && Math.abs(c-oldColumn)==2){
+            int rookOldCol=(c==6)? 7: 0;
+            int rookNewCol=(c==6)? 5: 3;
+            pieces[r][rookNewCol]=pieces[r][rookOldCol];
+            pieces[r][rookOldCol]=null;
+            pieces[r][rookNewCol].setPosition(r, rookNewCol);
+        }
+        //en passant store
+        if(previouslySelected instanceof Pawn && Math.abs(r-oldRow)==2){
+            Pawn.lastDoubleStep=(Pawn)previouslySelected;
+        }else{
+            Pawn.lastDoubleStep=null;
+        }
+
+        //set 50move count
+        if(previouslySelected instanceof Pawn || isCapture){
+            moveCount50=0;  //reset if pawn moved or captured enemy
+        }else{
+            moveCount50++;
+        }
+        playMoveSound();
+        updateGameStatus();
+    }
+
+    public boolean isCurrentPlayerWhite(){
+        return CurrentPlayerWhite;
+    }
+
+    public boolean isGameOver(){
+        return isGameOver;
+    }
     private void loadMoveSound(){
         try{
             URL url =Board.class.getResource("/sounds/clicking_sound.wav");
@@ -224,10 +218,13 @@ public class Board extends JPanel{
                 }
             }
         }
-        isCurrentPlayerWhite=true;    //reset it to white player (first)
+
+        //reset evrything
+        CurrentPlayerWhite=true;    //reset it to white player (first)
         isGameOver=false;
         moveCount50=0;
         Pawn.lastDoubleStep=null;
+        previouslySelected=null;
         if (announcementLabel != null) {
             announcementLabel.setText("Game started! Player 1(white) please go!");
         }
@@ -244,14 +241,14 @@ public class Board extends JPanel{
 
                 //change movable option squares when selecting a piece
                 if(showPossibleMoves &&previouslySelected!=null && previouslySelected.isMovable(i,j,pieces) && !leavesKingInCheck(previouslySelected, i, j)){
-                    s.setBackground((i + j) % 2 == 0 ?new Color (180,178,175):new Color(72, 60, 50));
+                    s.setBackground((i + j) % 2 == 0 ?LIGHT_GREY:DARK_GREY);
                 }else{
-                    s.setBackground((i + j) % 2 == 0 ? Color.WHITE : new Color(92, 64, 51));
+                    s.setBackground((i + j) % 2 == 0 ? WHITE_SQUARE : BROWN_SQUARE);
                 }
 
                 //highlight border onclick
                 if(previouslySelected!=null && pieces[i][j]==previouslySelected){
-                    s.setBorder(BorderFactory.createLineBorder(new Color(170, 255, 195),3));
+                    s.setBorder(BorderFactory.createLineBorder(BACKGROUND,3));
                 }else{
                     s.setBorder(null);
                 }
@@ -263,19 +260,19 @@ public class Board extends JPanel{
 
     //after each move check for checkmate/ stalemate /check 
     private void updateGameStatus(){
-        boolean inCheck=isInCheck(isCurrentPlayerWhite);
-        if(!hasAnyLegalMove(isCurrentPlayerWhite)){
+        boolean inCheck=isInCheck(CurrentPlayerWhite);
+        if(!hasAnyLegalMove(CurrentPlayerWhite)){
             isGameOver=true;
             isGamePaused=true;
-            announcementLabel.setText(inCheck?"Checkmate!" + (isCurrentPlayerWhite? " Player 2(black) wins!": " Player 1(white) wins!"): "Stalemate! Draw!");
+            announcementLabel.setText(inCheck?"Checkmate!" + (CurrentPlayerWhite? " Player 2(black) wins!": " Player 1(white) wins!"): "Stalemate! Draw!");
         }else if(isInsufficientMaterial()||moveCount50>=100 ){
             isGameOver=true;
             isGamePaused=true;
             announcementLabel.setText("Draw!"+ (isInsufficientMaterial()? " Insufficient Materials": " 50 moves rule"));
         }else if(inCheck){
-            announcementLabel.setText(isCurrentPlayerWhite ? "player 1(white) is in check!" : "player 2(black) is in check!");
+            announcementLabel.setText(CurrentPlayerWhite ? "player 1(white) is in check!" : "player 2(black) is in check!");
         }else {
-            announcementLabel.setText(isCurrentPlayerWhite ? "player 1(white) go!" : "player 2(black) go!");
+            announcementLabel.setText(CurrentPlayerWhite ? "player 1(white) go!" : "player 2(black) go!");
         }
     }
 
@@ -311,6 +308,12 @@ public class Board extends JPanel{
                 if(p!=null&& p.isWhite()==white){   
                     for(int[]m:p.movableOption(pieces)){    //for each pair of coordinates in movableOptions
                                                             //if any option doesn't leave king into check, return true
+                        //if selected king ,skip if king is in check or going through check
+                        if(p instanceof King && Math.abs(m[1]-p.getColumn())==2){
+                            if(isInCheck(white) || leavesKingInCheck(p, m[0], (m[1]+p.getColumn())/2)){
+                                continue;
+                            }
+                        }
                         if(!leavesKingInCheck(p,m[0],m[1])) return true;
                     }
                 }

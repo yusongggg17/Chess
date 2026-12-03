@@ -4,11 +4,13 @@ import java.net.URL;
 import java.util.List;
 
 public abstract class PlayablePiece{
-    boolean isWhite;
-    boolean hasMoved;
+    
+    private boolean isWhite;
+    private boolean hasMoved;
     private ImageIcon icon;
     private int row;
     private int column;
+
     public PlayablePiece(boolean isWhite,int r, int c){
         this.isWhite=isWhite;
         row=r;
@@ -50,6 +52,7 @@ public abstract class PlayablePiece{
     }
 
     protected abstract String getIconString();
+    
     public ImageIcon getIcon(boolean isStandard){
         if(!isStandard){    //if mystery, just put empty for all icons
             return new ImageIcon (new ImageIcon (PlayablePiece.class.getResource("/images/empty.png")).getImage().getScaledInstance(48,48,Image.SCALE_REPLICATE));

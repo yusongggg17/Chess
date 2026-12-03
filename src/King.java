@@ -35,10 +35,10 @@ public class King extends PlayablePiece{
         if(!hasMoved()){
             PlayablePiece rightSideRook = pieces[current_r][7];
             PlayablePiece leftSideRook = pieces[current_r][0];
-            if(rightSideRook instanceof Rook && !rightSideRook.hasMoved() && rightSideRook.isWhite()==this.isWhite && pieces[current_r][5]==null &&pieces[current_r][6]==null){
+            if(rightSideRook instanceof Rook && !rightSideRook.hasMoved() && rightSideRook.isWhite()==this.isWhite() && pieces[current_r][5]==null &&pieces[current_r][6]==null){
                 options.add(new int[]{current_r,6});
             }
-            if(leftSideRook instanceof Rook && !leftSideRook.hasMoved() && leftSideRook.isWhite()==this.isWhite && pieces[current_r][1]==null &&pieces[current_r][2]==null && pieces[current_r][3]==null){
+            if(leftSideRook instanceof Rook && !leftSideRook.hasMoved() && leftSideRook.isWhite()==this.isWhite() && pieces[current_r][1]==null &&pieces[current_r][2]==null && pieces[current_r][3]==null){
                 options.add(new int[]{current_r,2});
             }
         }

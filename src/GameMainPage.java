@@ -4,30 +4,31 @@ import java.awt.*;
 import java.net.URL;
 import javax.sound.sampled.*;
 public class GameMainPage extends JPanel{
+    private static final Color BACKGROUND=new Color (170,255,195);
     private Clip bgmusic;
-    JPanel northPane=new JPanel();
-    JPanel north1= new JPanel();
-    JPanel north2= new JPanel();
-    JPanel westPane=new JPanel();
-    JPanel eastPane=new JPanel();
-    JLabel announcementLabel=new JLabel("Let's Play Chess!");
-    JButton startButton=new JButton("Start new Game");
-    JButton pauseButton=new JButton("Pause Game");
-    JButton drawButton=new JButton("Draw!");
-    JToggleButton muteMusicButton=new JToggleButton("Mute Background Music");
-    JToggleButton showPiecesRules=new JToggleButton("Show Movable Options");
-    boolean isPaused=false;
-    boolean isInGame=false;
-    Board board= new Board();
+    private JPanel northPane=new JPanel();
+    private JPanel north1= new JPanel();
+    private JPanel north2= new JPanel();
+    private JPanel westPane=new JPanel();
+    private JPanel eastPane=new JPanel();
+    private JLabel announcementLabel=new JLabel("Let's Play Chess!");
+    private JButton startButton=new JButton("Start new Game");
+    private JButton pauseButton=new JButton("Pause Game");
+    private JButton drawButton=new JButton("Draw!");
+    private JToggleButton muteMusicButton=new JToggleButton("Mute Background Music");
+    private JToggleButton showPiecesRules=new JToggleButton("Show Movable Options");
+    private boolean isPaused=false;
+    private boolean isInGame=false;
+    private Board board= new Board();
 
-    int player1Time=0;
-    int player2Time=0;
-    JLabel player1Timer=new JLabel();
-    JLabel player2Timer=new JLabel();
-    Timer timer= new Timer(1000,new ActionListener() {
+    private int player1Time=0;
+    private int player2Time=0;
+    private JLabel player1Timer=new JLabel();
+    private JLabel player2Timer=new JLabel();
+    private Timer timer= new Timer(1000,new ActionListener() {
         public void actionPerformed(ActionEvent e){
-            if(!isPaused && isInGame && !board.isGameOver){
-                if(board.isCurrentPlayerWhite){
+            if(!isPaused && isInGame && !board.isGameOver()){
+                if(board.isCurrentPlayerWhite()){
                     player1Time++;
                     player1Timer.setText(String.format("%d:%02d", player1Time / 60, player1Time % 60));
                 }else{
@@ -51,7 +52,7 @@ public class GameMainPage extends JPanel{
         north1.setLayout(new FlowLayout());
         north2.setLayout(new FlowLayout());
 
-
+        announcementLabel.setFont(new Font("Serif", Font.BOLD,18));;
         north1.add(announcementLabel);
         startButton.addActionListener(new ActionListener() {
             @Override 
@@ -71,7 +72,7 @@ public class GameMainPage extends JPanel{
             @Override 
             public void actionPerformed(ActionEvent e){
                 //make it so that nobody can move (maybe freeze board?)
-                if(isInGame&&!board.isGameOver){
+                if(isInGame&&!board.isGameOver()){
                     announcementLabel.setText(!isPaused? "Game Paused! Click again pause button to unpause!": "Game resumed");
                     isPaused = !isPaused;
                     board.setPauseBoard(isPaused? true : false);
@@ -118,11 +119,11 @@ public class GameMainPage extends JPanel{
         northPane.setLayout(new BoxLayout(northPane,BoxLayout.PAGE_AXIS));
         northPane.add(north1);
         northPane.add(north2);
-        north1.setBackground(new Color(170, 255, 195));
-        north2.setBackground(new Color(170, 255, 195));
-        northPane.setBackground(new Color(170, 255, 195));
+        north1.setBackground(BACKGROUND);
+        north2.setBackground(BACKGROUND);
+        northPane.setBackground(BACKGROUND);
         this.add(northPane,BorderLayout.NORTH);
-        this.setBackground(new Color(170, 255, 195));
+        this.setBackground(BACKGROUND);
 
         //West Panel : timer
         player1Timer.setText("0:00");
@@ -133,7 +134,7 @@ public class GameMainPage extends JPanel{
         player2Timer.setForeground(Color.WHITE);
         player2Timer.setFont(player2Timer.getFont().deriveFont(16f));
 
-        FramePanel timerBox = new FramePanel();
+        FrameBorder timerBox = new FrameBorder();
         timerBox.setLayout(new GridLayout(0, 1));
         timerBox.setPreferredSize(new Dimension(320, 180));
 
@@ -155,14 +156,14 @@ public class GameMainPage extends JPanel{
 
         westPane.add(timerBox);
         timer.restart();
-        westPane.setBackground(new Color(170, 255, 195));
-        westPane.setPreferredSize(new Dimension (300,400));
+        westPane.setBackground(BACKGROUND);
+        westPane.setPreferredSize(new Dimension (340,400));
         this.add(westPane,BorderLayout.WEST);
 
         //East Panel : mode selection
-        eastPane.setBackground(new Color(170, 255, 195));
+        eastPane.setBackground(BACKGROUND);
         eastPane.setPreferredSize(new Dimension (300,400));
-        FramePanel modeBox = new FramePanel();
+        FrameBorder modeBox = new FrameBorder();
         modeBox.setLayout(new GridLayout(3, 1));
         modeBox.setPreferredSize(new Dimension(180, 320));
         JLabel modeTitle = new JLabel("Mode");
